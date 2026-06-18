@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nepali Transcriber</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="bg-glow"></div>
+
+    <main class="container">
+        <header class="hero">
+            <div class="hero-badge">देवनागरी · ट्रान्सक्राइबर</div>
+            <h1>Nepali Transcriber</h1>
+            <p class="subtitle">Turn YouTube videos or audio/video files into Nepali text transcripts.</p>
+        </header>
+
+        <section class="card">
+            <form id="process-form" action="/process" method="post" enctype="multipart/form-data">
+
+                <div class="field-group">
+                    <span class="field-label">Source</span>
+                    <div class="toggle-group" role="tablist">
+                        <label class="toggle-option">
+                            <input type="radio" name="source_type" value="url" checked onchange="toggleSource()">
+                            <span>YouTube URL</span>
+                        </label>
+                        <label class="toggle-option">
+                            <input type="radio" name="source_type" value="upload" onchange="toggleSource()">
+                            <span>Upload File</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="field-group" id="url-field">
+                    <label class="field-label" for="youtube_url">YouTube URL</label>
+                    <input type="url" id="youtube_url" name="youtube_url" class="text-input"
+                           placeholder="https://www.youtube.com/watch?v=...">
+                </div>
+
+                <div class="field-group hidden" id="upload-field">
+                    <label class="field-label" for="file">Video or Audio File</label>
+                    <label class="file-drop" for="file">
+                        <span id="file-drop-text">Click to choose a file, or drag it here</span>
+                        <input type="file" id="file" name="file"
+                               accept=".mp4,.mkv,.mov,.avi,.webm,.mp3,.wav,.m4a,.aac,.flac,.ogg">
+                    </label>
+                </div>
+
+                <div class="field-group">
+                    <span class="field-label">Mode</span>
+                    <div class="toggle-group" role="tablist">
+                        <label class="toggle-option">
+                            <input type="radio" name="mode" value="audio_only" checked>
+                            <span>Audio Only</span>
+                        </label>
+                        <label class="toggle-option">
+                            <input type="radio" name="mode" value="video_plus_audio">
+                            <span>Video + Audio (OCR)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-btn" id="submit-btn">
+                    <span id="submit-text">Transcribe</span>
+                </button>
+            </form>
+
+            <div id="loading" class="loading hidden">
+                <div class="spinner"></div>
+                <p>Processing your media — this can take a minute or two…</p>
+            </div>
+        </section>
+
+        {% if transcript is defined %}
+        <section class="card result-card">
+            <div class="result-header">
+                <h2>Transcript</h2>
+                <div class="result-actions">
+                    <button class="action-btn" onclick="copyTranscript()" id="copy-btn">Copy</button>
+                    <a class="action-btn action-btn-primary" href="/download/{{ job_id }}">Download .txt</a>
+                </div>
+            </div>
+            <pre class="transcript-box" id="transcript-text">{{ transcript }}</pre>
+        </section>
+        {% endif %}
+    </main>
+
+    <script>
+        function toggleSource() {
+            const isUrl = document.querySelector('input[name="source_type"]:checked').value === 'url';
+            document.getElementById('url-field').classList.toggle('hidden', !isUrl);
+            document.getElementById('upload-field').classList.toggle('hidden', isUrl);
+        }
+
+        const fileInput = document.getElementById('file');
+        if (fileInput) {
+            fileInput.addEventListener('change', () => {
+                const label = document.getElementById('file-drop-text');
+                label.textContent = fileInput.files.length ? fileInput.files[0].name : 'Click to choose a file, or drag it here';
+            });
+        }
+
+        document.getElementById('process-form').addEventListener('submit', () => {
+            document.getElementById('submit-btn').disabled = true;
+            document.getElementById('loading').classList.remove('hidden');
+        });
+
+        function copyTranscript() {
+            const text = document.getElementById('transcript-text').innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = document.getElementById('copy-btn');
+                const original = btn.textContent;
+                btn.textContent = 'Copied!';
+                setTimeout(() => { btn.textContent = original; }, 1500);
+            });
+        }
+    </script>
+</body>
+</html>

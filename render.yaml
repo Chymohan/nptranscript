@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: nepali-transcriber
+    runtime: docker
+    plan: starter  # 2GB RAM minimum — required for Whisper + EasyOCR models
+    envVars:
+      - key: PORT
+        value: "10000"
+    healthCheckPath: /health
